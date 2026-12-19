@@ -1,5 +1,4 @@
 import { SHEET_CSS as sheetCss } from "./sheet-css";
-import { checkLogin } from "./auth";
 import { buildCustomPageEditor, makeCustomDocument } from "./custom";
 import { printDocument } from "./print";
 import {
@@ -12,41 +11,6 @@ import { clear, el, field, textArea, textInput } from "./ui";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
-// ---------------------------------------------------------------- écran de connexion
-
-function renderLogin(): void {
-  clear(app);
-  const pinInput = el("input", {
-    class: "ctl ctl-pin",
-    attrs: { type: "text", inputmode: "numeric", autocomplete: "off", placeholder: "••••••••••••••••", maxlength: "32" },
-  });
-  const passInput = el("input", { class: "ctl", attrs: { type: "password", placeholder: "كلمة السر", autocomplete: "off" } });
-  const error = el("p", { class: "error" });
-
-  const form = el("form", { class: "login-card" }, [
-    el("p", { class: "login-eyebrow", text: "فوج عمر الفاروق — نظام التقارير" }),
-    el("h1", { text: "تسجيل الدخول" }),
-    field("الرمز السري (PIN)", pinInput),
-    field("كلمة السر", passInput),
-    error,
-    el("button", { class: "btn-primary", text: "دخول", attrs: { type: "submit" } }),
-  ]);
-
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    error.textContent = "";
-    const ok = await checkLogin(pinInput.value, passInput.value);
-    if (ok) {
-      sessionStorage.setItem("shm_session", "1");
-      renderHome();
-    } else {
-      error.textContent = "الرمز السري أو كلمة السر غير صحيحة.";
-    }
-  };
-
-  app.append(el("div", { class: "login-screen" }, [form]));
-}
-
 // ---------------------------------------------------------------- accueil : 4 fiches façon classeur
 
 function renderHome(): void {
@@ -54,11 +18,6 @@ function renderHome(): void {
 
   const topbar = el("div", { class: "topbar" }, [
     el("span", { class: "topbar-user", text: "فوج عمر الفاروق" }),
-    (() => {
-      const b = el("button", { class: "btn-ghost small", text: "قفل الجلسة", attrs: { type: "button" } });
-      b.onclick = () => { sessionStorage.removeItem("shm_session"); renderLogin(); };
-      return b;
-    })(),
   ]);
 
   const tabs = el("div", { class: "tabset" },
@@ -287,5 +246,4 @@ function renderForm(id: TemplateId): void {
 
 // ---------------------------------------------------------------- démarrage
 
-if (sessionStorage.getItem("shm_session")) renderHome();
-else renderLogin();
+renderHome();
